@@ -1,0 +1,890 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>综合心理健康评估问卷</title>
+<style>
+  :root {
+    --bg: #f7f4f0;
+    --card: #ffffff;
+    --primary: #6a8c7a;
+    --primary-light: #e8f0ec;
+    --accent: #c4946c;
+    --text: #3d3a36;
+    --text-light: #7a7670;
+    --green: #6a8c7a;
+    --yellow: #d4a853;
+    --orange: #c97d45;
+    --red: #c45454;
+    --border: #e5e0da;
+    --shadow: 0 2px 16px rgba(0,0,0,0.06);
+    --radius: 14px;
+    --transition: 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+    background: linear-gradient(160deg, #f0ece6 0%, #e8e4de 30%, #f5f2ed 60%, #ede9e2 100%);
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    color: var(--text);
+    line-height: 1.6;
+  }
+
+  /* 背景装饰 */
+  body::before {
+    content: '';
+    position: fixed;
+    top: -180px;
+    right: -120px;
+    width: 500px;
+    height: 500px;
+    background: radial-gradient(circle, rgba(106,140,122,0.06) 0%, transparent 70%);
+    border-radius: 50%;
+    pointer-events: none;
+  }
+  body::after {
+    content: '';
+    position: fixed;
+    bottom: -150px;
+    left: -100px;
+    width: 400px;
+    height: 400px;
+    background: radial-gradient(circle, rgba(196,148,108,0.06) 0%, transparent 70%);
+    border-radius: 50%;
+    pointer-events: none;
+  }
+
+  .container {
+    width: 100%;
+    max-width: 680px;
+    position: relative;
+    z-index: 1;
+  }
+
+  .card {
+    background: var(--card);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    padding: 36px 32px;
+    border: 1px solid var(--border);
+    transition: var(--transition);
+  }
+
+  /* ===== 页面切换动画 ===== */
+  .page {
+    display: none;
+    animation: fadeSlideIn 0.45s ease;
+  }
+  .page.active { display: block; }
+
+  @keyframes fadeSlideIn {
+    from { opacity: 0; transform: translateY(14px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  /* ===== 欢迎页 ===== */
+  .welcome-icon {
+    font-size: 56px;
+    text-align: center;
+    margin-bottom: 12px;
+    animation: gentlePulse 3s ease-in-out infinite;
+  }
+  @keyframes gentlePulse {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.06); }
+  }
+  .welcome-title {
+    text-align: center;
+    font-size: 26px;
+    font-weight: 700;
+    color: var(--text);
+    margin-bottom: 8px;
+    letter-spacing: -0.3px;
+  }
+  .welcome-subtitle {
+    text-align: center;
+    font-size: 14px;
+    color: var(--text-light);
+    margin-bottom: 24px;
+  }
+  .info-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin-bottom: 20px;
+  }
+  .info-item {
+    background: #faf9f7;
+    border-radius: 10px;
+    padding: 14px 16px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 14px;
+    color: var(--text);
+    border: 1px solid var(--border);
+  }
+  .info-item .ico { font-size: 22px; flex-shrink: 0; }
+  .disclaimer {
+    background: #fef9f0;
+    border: 1px solid #f0e0c0;
+    border-radius: 10px;
+    padding: 14px 16px;
+    font-size: 13px;
+    color: #8a7040;
+    line-height: 1.6;
+    margin-bottom: 20px;
+  }
+  .disclaimer strong { color: #b8860b; }
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 13px 32px;
+    font-size: 16px;
+    font-weight: 600;
+    border: none;
+    border-radius: 10px;
+    cursor: pointer;
+    transition: var(--transition);
+    letter-spacing: 0.2px;
+  }
+  .btn-primary {
+    background: var(--primary);
+    color: #fff;
+    width: 100%;
+  }
+  .btn-primary:hover {
+    background: #5a7a6a;
+    transform: translateY(-1px);
+    box-shadow: 0 4px 14px rgba(106,140,122,0.3);
+  }
+  .btn-secondary {
+    background: #fff;
+    color: var(--primary);
+    border: 1.5px solid var(--primary);
+    width: 100%;
+  }
+  .btn-secondary:hover {
+    background: var(--primary-light);
+  }
+  .btn-sm {
+    padding: 9px 20px;
+    font-size: 14px;
+    border-radius: 8px;
+  }
+
+  /* ===== 进度条 ===== */
+  .progress-wrap {
+    margin-bottom: 24px;
+  }
+  .progress-info {
+    display: flex;
+    justify-content: space-between;
+    font-size: 13px;
+    color: var(--text-light);
+    margin-bottom: 8px;
+  }
+  .progress-bar {
+    height: 6px;
+    background: #e8e4de;
+    border-radius: 3px;
+    overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--primary), #8ab8a0);
+    border-radius: 3px;
+    transition: width 0.45s ease;
+  }
+
+  /* ===== 题目区 ===== */
+  .dimension-label {
+    display: inline-block;
+    background: var(--primary-light);
+    color: var(--primary);
+    font-size: 12px;
+    font-weight: 600;
+    padding: 4px 12px;
+    border-radius: 20px;
+    margin-bottom: 12px;
+    letter-spacing: 0.5px;
+  }
+  .dimension-title {
+    font-size: 20px;
+    font-weight: 700;
+    margin-bottom: 20px;
+    color: var(--text);
+  }
+  .question-block {
+    margin-bottom: 22px;
+    padding-bottom: 18px;
+    border-bottom: 1px solid #f0ede8;
+  }
+  .question-block:last-child { border-bottom: none; margin-bottom: 0; }
+  .question-text {
+    font-size: 15px;
+    font-weight: 500;
+    margin-bottom: 10px;
+    color: var(--text);
+    line-height: 1.5;
+  }
+  .question-num {
+    display: inline-block;
+    width: 24px;
+    height: 24px;
+    background: var(--primary-light);
+    color: var(--primary);
+    border-radius: 50%;
+    font-size: 12px;
+    font-weight: 700;
+    text-align: center;
+    line-height: 24px;
+    margin-right: 8px;
+    flex-shrink: 0;
+  }
+  .options {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .option-label {
+    flex: 1;
+    min-width: 70px;
+  }
+  .option-label input { display: none; }
+  .option-text {
+    display: block;
+    text-align: center;
+    padding: 10px 6px;
+    border: 1.5px solid var(--border);
+    border-radius: 8px;
+    font-size: 13px;
+    cursor: pointer;
+    transition: var(--transition);
+    color: var(--text-light);
+    background: #fdfcfb;
+    user-select: none;
+  }
+  .option-text:hover {
+    border-color: var(--primary);
+    color: var(--primary);
+    background: #f8faf9;
+  }
+  .option-label input:checked + .option-text {
+    background: var(--primary-light);
+    border-color: var(--primary);
+    color: var(--primary);
+    font-weight: 600;
+  }
+  .nav-buttons {
+    display: flex;
+    gap: 10px;
+    margin-top: 24px;
+  }
+  .nav-buttons .btn { flex: 1; }
+
+  /* 必填提示 */
+  .validation-msg {
+    color: var(--red);
+    font-size: 13px;
+    text-align: center;
+    margin-top: 8px;
+    display: none;
+  }
+  .validation-msg.show { display: block; }
+
+  /* ===== 结果页 ===== */
+  .result-header {
+    text-align: center;
+    margin-bottom: 24px;
+  }
+  .result-icon { font-size: 48px; margin-bottom: 8px; }
+  .result-total-score {
+    font-size: 48px;
+    font-weight: 800;
+    letter-spacing: -1px;
+    line-height: 1;
+  }
+  .result-total-label {
+    font-size: 13px;
+    color: var(--text-light);
+    margin-top: 4px;
+  }
+  .result-grade {
+    display: inline-block;
+    padding: 6px 18px;
+    border-radius: 20px;
+    font-size: 14px;
+    font-weight: 700;
+    margin-top: 10px;
+  }
+  .grade-good { background: #e8f5e9; color: #2e7d32; }
+  .grade-mild { background: #fff8e1; color: #b8860b; }
+  .grade-moderate { background: #fff3e0; color: #c97d45; }
+  .grade-severe { background: #ffebee; color: #b71c1c; }
+
+  /* 维度卡片 */
+  .dimension-cards {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-bottom: 20px;
+  }
+  .dim-card {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 14px 16px;
+    border-radius: 10px;
+    background: #faf9f7;
+    border: 1px solid var(--border);
+  }
+  .dim-card-name {
+    width: 80px;
+    font-size: 13px;
+    font-weight: 600;
+    flex-shrink: 0;
+    color: var(--text);
+  }
+  .dim-card-bar-wrap {
+    flex: 1;
+    height: 10px;
+    background: #e8e4de;
+    border-radius: 5px;
+    overflow: hidden;
+  }
+  .dim-card-bar {
+    height: 100%;
+    border-radius: 5px;
+    transition: width 0.8s cubic-bezier(0.22, 0.61, 0.36, 1);
+  }
+  .dim-card-score {
+    width: 48px;
+    text-align: right;
+    font-size: 14px;
+    font-weight: 700;
+    flex-shrink: 0;
+  }
+  .dim-card-badge {
+    font-size: 11px;
+    font-weight: 600;
+    padding: 2px 8px;
+    border-radius: 10px;
+    flex-shrink: 0;
+  }
+
+  /* 综合解读 */
+  .interpretation {
+    background: #faf9f7;
+    border-radius: 10px;
+    padding: 18px 20px;
+    margin-bottom: 16px;
+    border: 1px solid var(--border);
+    font-size: 14px;
+    line-height: 1.7;
+  }
+  .interpretation h4 {
+    font-size: 15px;
+    margin-bottom: 8px;
+    color: var(--text);
+  }
+  .suggestions {
+    background: #f8faf9;
+    border-radius: 10px;
+    padding: 18px 20px;
+    margin-bottom: 16px;
+    border: 1px solid #dce8e2;
+  }
+  .suggestions h4 {
+    font-size: 15px;
+    margin-bottom: 10px;
+    color: var(--primary);
+  }
+  .suggestions ul {
+    list-style: none;
+    padding: 0;
+  }
+  .suggestions li {
+    padding: 6px 0;
+    font-size: 14px;
+    color: var(--text);
+    padding-left: 18px;
+    position: relative;
+  }
+  .suggestions li::before {
+    content: '•';
+    position: absolute;
+    left: 2px;
+    color: var(--primary);
+    font-weight: bold;
+  }
+
+  .result-disclaimer {
+    border-left: 3px solid var(--accent);
+    padding: 12px 16px;
+    font-size: 13px;
+    color: var(--text-light);
+    background: #fef9f0;
+    border-radius: 0 8px 8px 0;
+    margin-bottom: 20px;
+  }
+
+  .btn-row {
+    display: flex;
+    gap: 10px;
+  }
+  .btn-row .btn { flex: 1; }
+
+  /* ===== 响应式 ===== */
+  @media (max-width: 520px) {
+    .card { padding: 24px 18px; }
+    .welcome-title { font-size: 22px; }
+    .info-grid { grid-template-columns: 1fr; }
+    .options { flex-direction: column; gap: 6px; }
+    .option-text { padding: 12px 10px; font-size: 14px; }
+    .dim-card { flex-wrap: wrap; }
+    .dim-card-name { width: 100%; }
+    .result-total-score { font-size: 40px; }
+  }
+
+  /* ===== 打印样式 ===== */
+  @media print {
+    body { background: #fff; padding: 0; }
+    .card { box-shadow: none; border: none; }
+    .btn, .nav-buttons, .progress-wrap { display: none !important; }
+    #page-welcome, #page-quiz { display: none !important; }
+    #page-result { display: block !important; }
+  }
+</style>
+</head>
+<body>
+
+<div class="container">
+  <div class="card">
+
+    <!-- ==================== 第1页：欢迎页 ==================== -->
+    <div class="page active" id="page-welcome">
+      <div class="welcome-icon">🧠</div>
+      <h1 class="welcome-title">综合心理健康评估</h1>
+      <p class="welcome-subtitle">一份简短的自评问卷，帮助你了解当前的心理状态</p>
+
+      <div class="info-grid">
+        <div class="info-item">
+          <span class="ico">📋</span>
+          <span><strong>5个维度</strong><br>焦虑·抑郁·压力·睡眠·社交</span>
+        </div>
+        <div class="info-item">
+          <span class="ico">⏱️</span>
+          <span><strong>约3-5分钟</strong><br>共20道选择题</span>
+        </div>
+        <div class="info-item">
+          <span class="ico">🔒</span>
+          <span><strong>完全本地</strong><br>数据不上传，不记录</span>
+        </div>
+        <div class="info-item">
+          <span class="ico">📊</span>
+          <span><strong>即时结果</strong><br>各维度得分与建议</span>
+        </div>
+      </div>
+
+      <div class="disclaimer">
+        <strong>⚠️ 重要提示：</strong>本问卷为心理健康<strong>自评工具</strong>，非临床诊断。评估结果仅供参考，不能替代专业心理咨询师或精神科医生的诊断。如果你正经历严重的情绪困扰，请及时寻求专业帮助。
+      </div>
+
+      <button class="btn btn-primary" onclick="startQuiz()">开始评估 →</button>
+    </div>
+
+    <!-- ==================== 第2页：问卷页 ==================== -->
+    <div class="page" id="page-quiz">
+      <div class="progress-wrap">
+        <div class="progress-info">
+          <span id="progress-label">第 1/5 部分</span>
+          <span id="progress-pct">0%</span>
+        </div>
+        <div class="progress-bar">
+          <div class="progress-fill" id="progress-fill" style="width: 0%"></div>
+        </div>
+      </div>
+
+      <div id="dimension-container"></div>
+
+      <div class="nav-buttons">
+        <button class="btn btn-secondary btn-sm" id="btn-prev" onclick="prevPage()" style="display:none;">← 上一部分</button>
+        <button class="btn btn-primary btn-sm" id="btn-next" onclick="nextPage()">下一部分 →</button>
+        <button class="btn btn-primary btn-sm" id="btn-submit" onclick="submitQuiz()" style="display:none;">查看结果 📊</button>
+      </div>
+      <div class="validation-msg" id="validation-msg">请回答本页所有题目后再继续</div>
+    </div>
+
+    <!-- ==================== 第3页：结果页 ==================== -->
+    <div class="page" id="page-result">
+      <div class="result-header">
+        <div class="result-icon" id="result-icon"></div>
+        <div class="result-total-score" id="result-total"></div>
+        <div class="result-total-label">综合得分（满分60分）</div>
+        <div id="result-grade"></div>
+      </div>
+
+      <div class="dimension-cards" id="dimension-cards"></div>
+
+      <div class="interpretation" id="interpretation"></div>
+      <div class="suggestions" id="suggestions"></div>
+
+      <div class="result-disclaimer">
+        <strong>🩺 提醒：</strong>本结果仅为自评参考，不构成任何医学诊断。如你感到持续的情绪困扰、影响日常生活，建议咨询学校心理中心或专业机构。
+      </div>
+
+      <div class="btn-row">
+        <button class="btn btn-secondary btn-sm" onclick="retakeQuiz()">重新评估</button>
+        <button class="btn btn-primary btn-sm" onclick="window.print()">🖨️ 打印结果</button>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+// ==================== 问卷数据定义 ====================
+const dimensions = [
+  {
+    id: 'anxiety',
+    name: '焦虑情绪',
+    icon: '😰',
+    description: '以下题目了解你近两周的焦虑状态',
+    questions: [
+      '我感到紧张、焦虑或心情不安',
+      '我无法停止或控制自己的担忧',
+      '我对各种事情过分担心',
+      '我突然感到恐慌或害怕'
+    ]
+  },
+  {
+    id: 'depression',
+    name: '抑郁情绪',
+    icon: '😔',
+    description: '以下题目了解你近两周的情绪状态',
+    questions: [
+      '我对平时感兴趣的事情失去了兴趣',
+      '我感到情绪低落、沮丧或绝望',
+      '我感到精力不足、疲惫无力',
+      '我对自己感到失望，觉得自己很失败'
+    ]
+  },
+  {
+    id: 'stress',
+    name: '压力感知',
+    icon: '😫',
+    description: '以下题目了解你近期的压力感受',
+    questions: [
+      '我感到生活中的压力让我难以应对',
+      '我因为压力而感到心烦意乱',
+      '我感到事情多到自己无法处理',
+      '我感到身心俱疲，无法放松'
+    ]
+  },
+  {
+    id: 'sleep',
+    name: '睡眠质量',
+    icon: '😴',
+    description: '以下题目了解你近两周的睡眠状况',
+    questions: [
+      '我入睡困难，需要很长时间才能睡着',
+      '我睡眠不深，容易中途醒来',
+      '我早上醒得太早且无法再入睡',
+      '我白天感到困倦，影响正常活动'
+    ]
+  },
+  {
+    id: 'social',
+    name: '社交功能',
+    icon: '🤝',
+    description: '以下题目了解你近期的人际状态',
+    questions: [
+      '我避免与他人交往或参加社交活动',
+      '我在人群中感到不自在或紧张',
+      '我感到孤独，缺乏可以倾诉的人',
+      '我的人际关系让我感到压力'
+    ]
+  }
+];
+
+const OPTION_LABELS = ['从不', '有时', '经常', '总是'];
+
+// ==================== 状态管理 ====================
+let currentDim = 0;           // 当前维度索引 (0-4)
+const answers = {};           // answers["dimId_qIdx"] = 0|1|2|3
+
+// ==================== 页面切换 ====================
+function showPage(id) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  // 每次切换页面重新触发动画
+  const target = document.getElementById(id);
+  target.style.animation = 'none';
+  target.offsetHeight; // reflow
+  target.style.animation = '';
+}
+
+// ==================== 开始问卷 ====================
+function startQuiz() {
+  currentDim = 0;
+  for (const key in answers) delete answers[key];
+  showPage('page-quiz');
+  renderDimension();
+  updateProgress();
+}
+
+// ==================== 渲染当前维度题目 ====================
+function renderDimension() {
+  const dim = dimensions[currentDim];
+  const container = document.getElementById('dimension-container');
+
+  let html = '';
+  html += `<span class="dimension-label">${dim.icon} ${dim.name}</span>`;
+  html += `<div class="dimension-title">${dim.description}</div>`;
+
+  dim.questions.forEach((q, qi) => {
+    const key = `${dim.id}_${qi}`;
+    const saved = answers[key];
+    html += `<div class="question-block">`;
+    html += `<div class="question-text"><span class="question-num">${currentDim * 4 + qi + 1}</span>${q}</div>`;
+    html += `<div class="options">`;
+    OPTION_LABELS.forEach((label, oi) => {
+      const checked = (saved === oi) ? ' checked' : '';
+      html += `<label class="option-label">`;
+      html += `<input type="radio" name="q_${key}" value="${oi}"${checked} onchange="onAnswer('${key}', ${oi})">`;
+      html += `<span class="option-text">${label}</span>`;
+      html += `</label>`;
+    });
+    html += `</div></div>`;
+  });
+
+  container.innerHTML = html;
+
+  // 按钮状态
+  document.getElementById('btn-prev').style.display = currentDim === 0 ? 'none' : '';
+  document.getElementById('btn-next').style.display = currentDim < dimensions.length - 1 ? '' : 'none';
+  document.getElementById('btn-submit').style.display = currentDim === dimensions.length - 1 ? '' : 'none';
+  document.getElementById('validation-msg').classList.remove('show');
+}
+
+// ==================== 回答选择 ====================
+function onAnswer(key, value) {
+  answers[key] = value;
+  document.getElementById('validation-msg').classList.remove('show');
+}
+
+// ==================== 检查当前维度是否全部作答 ====================
+function isCurrentDimComplete() {
+  const dim = dimensions[currentDim];
+  for (let qi = 0; qi < dim.questions.length; qi++) {
+    const key = `${dim.id}_${qi}`;
+    if (answers[key] === undefined) return false;
+  }
+  return true;
+}
+
+// ==================== 导航 ====================
+function nextPage() {
+  if (!isCurrentDimComplete()) {
+    document.getElementById('validation-msg').classList.add('show');
+    return;
+  }
+  if (currentDim < dimensions.length - 1) {
+    currentDim++;
+    renderDimension();
+    updateProgress();
+    document.getElementById('dimension-container').parentElement.scrollIntoView({ behavior: 'smooth' });
+  }
+}
+
+function prevPage() {
+  if (currentDim > 0) {
+    currentDim--;
+    renderDimension();
+    updateProgress();
+    document.getElementById('dimension-container').parentElement.scrollIntoView({ behavior: 'smooth' });
+  }
+}
+
+function updateProgress() {
+  const completed = Object.keys(answers).length;
+  const total = dimensions.length * 4; // 20
+  const pct = Math.round((completed / total) * 100);
+  document.getElementById('progress-label').textContent = `第 ${currentDim + 1}/${dimensions.length} 部分`;
+  document.getElementById('progress-pct').textContent = `${pct}%`;
+  document.getElementById('progress-fill').style.width = `${pct}%`;
+}
+
+// ==================== 提交与计算 ====================
+function submitQuiz() {
+  if (!isCurrentDimComplete()) {
+    document.getElementById('validation-msg').classList.add('show');
+    return;
+  }
+  // 检查全部题目
+  for (let di = 0; di < dimensions.length; di++) {
+    const dim = dimensions[di];
+    for (let qi = 0; qi < dim.questions.length; qi++) {
+      if (answers[`${dim.id}_${qi}`] === undefined) {
+        currentDim = di;
+        renderDimension();
+        updateProgress();
+        document.getElementById('validation-msg').classList.add('show');
+        document.getElementById('validation-msg').textContent = '还有题目未作答，已跳转到对应部分';
+        showPage('page-quiz');
+        return;
+      }
+    }
+  }
+
+  // 计算各维度得分
+  const dimScores = dimensions.map(dim => {
+    let score = 0;
+    for (let qi = 0; qi < dim.questions.length; qi++) {
+      score += (answers[`${dim.id}_${qi}`] || 0);
+    }
+    return { ...dim, score, max: dim.questions.length * 3 };
+  });
+
+  const totalScore = dimScores.reduce((s, d) => s + d.score, 0);
+  renderResult(dimScores, totalScore);
+  showPage('page-result');
+  document.querySelector('.card').scrollIntoView({ behavior: 'smooth' });
+}
+
+// ==================== 结果渲染 ====================
+function getLevel(score, max) {
+  const ratio = score / max;
+  if (ratio <= 0.25) return { level: '良好', cls: 'good', color: 'var(--green)' };
+  if (ratio <= 0.50) return { level: '轻度', cls: 'mild', color: 'var(--yellow)' };
+  if (ratio <= 0.75) return { level: '中度', cls: 'moderate', color: 'var(--orange)' };
+  return { level: '需要关注', cls: 'severe', color: 'var(--red)' };
+}
+
+function getTotalLevel(score) {
+  if (score <= 10) return { level: '心理健康状况良好', cls: 'good', icon: '🌟', color: 'var(--green)' };
+  if (score <= 20) return { level: '轻度心理困扰', cls: 'mild', icon: '🌤️', color: 'var(--yellow)' };
+  if (score <= 35) return { level: '中度心理困扰', cls: 'moderate', icon: '⛅', color: 'var(--orange)' };
+  return { level: '建议寻求专业帮助', cls: 'severe', icon: '🆘', color: 'var(--red)' };
+}
+
+function renderResult(dimScores, totalScore) {
+  const totalLevel = getTotalLevel(totalScore);
+
+  // 图标和总分
+  document.getElementById('result-icon').textContent = totalLevel.icon;
+  document.getElementById('result-total').textContent = totalScore;
+  document.getElementById('result-total').style.color = totalLevel.color;
+  document.getElementById('result-grade').innerHTML =
+    `<span class="result-grade grade-${totalLevel.cls}">${totalLevel.level}</span>`;
+
+  // 各维度卡片
+  let cardsHTML = '';
+  dimScores.forEach(d => {
+    const lvl = getLevel(d.score, d.max);
+    const pct = Math.round((d.score / d.max) * 100);
+    cardsHTML += `
+      <div class="dim-card">
+        <span class="dim-card-name">${d.icon} ${d.name}</span>
+        <div class="dim-card-bar-wrap">
+          <div class="dim-card-bar" style="width:${pct}%;background:${lvl.color};"></div>
+        </div>
+        <span class="dim-card-score" style="color:${lvl.color}">${d.score}/${d.max}</span>
+        <span class="dim-card-badge" style="background:${lvl.color}15;color:${lvl.color}">${lvl.level}</span>
+      </div>`;
+  });
+  document.getElementById('dimension-cards').innerHTML = cardsHTML;
+
+  // 综合解读
+  let interpHTML = '<h4>📋 综合解读</h4>';
+  const problemDims = dimScores.filter(d => getLevel(d.score, d.max).cls === 'severe' || getLevel(d.score, d.max).cls === 'moderate');
+  const mildDims = dimScores.filter(d => getLevel(d.score, d.max).cls === 'mild');
+  const goodDims = dimScores.filter(d => getLevel(d.score, d.max).cls === 'good');
+
+  if (totalScore <= 10) {
+    interpHTML += '<p>你的各项指标均在正常范围内，整体心理健康状况良好。请继续保持积极的生活方式。</p>';
+  } else if (totalScore <= 20) {
+    interpHTML += '<p>你目前存在<strong>轻度的心理困扰</strong>，主要在以下方面：</p>';
+    const concernDims = [...problemDims, ...mildDims];
+    if (concernDims.length > 0) {
+      interpHTML += '<p>' + concernDims.map(d => `<strong>${d.name}</strong>`).join('、') + ' 得分略高。建议留意这些方面的变化，适当调整生活节奏。</p>';
+    }
+  } else if (totalScore <= 35) {
+    interpHTML += '<p>你的评估结果显示<strong>中度心理困扰</strong>，需要引起重视：</p>';
+    if (problemDims.length > 0) {
+      interpHTML += '<p>在 ' + problemDims.map(d => `<strong>${d.name}</strong>`).join('、') + ' 方面较为突出。建议主动与信任的人交流，或咨询学校心理中心。</p>';
+    }
+  } else {
+    interpHTML += '<p>你的评估结果显示<strong>较严重的心理困扰</strong>。这并不意味着你有什么"问题"，而是提示你现在可能需要更多支持：</p>';
+    if (problemDims.length > 0) {
+      interpHTML += '<p>' + problemDims.map(d => `<strong>${d.name}</strong>`).join('、') + ' 等多个维度得分偏高，<strong>强烈建议</strong>寻求学校心理咨询中心或专业机构的帮助。</p>';
+    }
+    interpHTML += '<p>请记住：求助是勇气的表现，不是软弱。</p>';
+  }
+  document.getElementById('interpretation').innerHTML = interpHTML;
+
+  // 建议
+  let sugHTML = '<h4>💡 心理健康自助建议</h4><ul>';
+  if (totalScore > 10) {
+    sugHTML += '<li>每天留出10-15分钟做深呼吸或正念练习</li>';
+    sugHTML += '<li>保持规律作息，确保每天7-9小时睡眠</li>';
+    sugHTML += '<li>每周进行3次以上中等强度运动（如快走、跑步、游泳）</li>';
+    sugHTML += '<li>减少社交媒体使用时间，增加面对面的社交互动</li>';
+    sugHTML += '<li>写下每天3件让你感到感激的小事</li>';
+  }
+  if (totalScore > 20) {
+    sugHTML += '<li>找一位你信任的朋友或家人聊聊你的感受</li>';
+    sugHTML += '<li>学习识别和挑战负面自动思维</li>';
+    sugHTML += '<li>将大任务分解为小步骤，逐步完成</li>';
+  }
+  if (totalScore > 35) {
+    sugHTML += '<li><strong>联系学校心理咨询中心</strong>，预约一次免费咨询</li>';
+    sugHTML += '<li>拨打心理援助热线：<strong>12320-5</strong>（全国公共卫生公益热线）</li>';
+    sugHTML += '<li>不要独自承受，告诉身边人你需要帮助</li>';
+  }
+  sugHTML += '<li>限制咖啡因和酒精摄入，它们可能加重焦虑</li>';
+  sugHTML += '</ul>';
+  document.getElementById('suggestions').innerHTML = sugHTML;
+}
+
+// ==================== 重新测试 ====================
+function retakeQuiz() {
+  startQuiz();
+}
+
+// ==================== 键盘导航支持 ====================
+document.addEventListener('keydown', function(e) {
+  const quizPage = document.getElementById('page-quiz');
+  if (!quizPage.classList.contains('active')) return;
+  if (e.key === 'ArrowRight' || e.key === 'Enter') {
+    const btnNext = document.getElementById('btn-next');
+    const btnSubmit = document.getElementById('btn-submit');
+    if (btnSubmit.style.display !== 'none') {
+      e.preventDefault();
+      submitQuiz();
+    } else if (btnNext.style.display !== 'none') {
+      e.preventDefault();
+      nextPage();
+    }
+  } else if (e.key === 'ArrowLeft') {
+    const btnPrev = document.getElementById('btn-prev');
+    if (btnPrev.style.display !== 'none') {
+      e.preventDefault();
+      prevPage();
+    }
+  }
+});
+</script>
+
+</body>
+</html>
